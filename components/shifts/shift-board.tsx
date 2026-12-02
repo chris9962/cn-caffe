@@ -122,9 +122,10 @@ export function ShiftBoard() {
                             <img
                               src={shift.checkInPhotoUrl}
                               alt={`Ảnh vào ca của ${shift.employeeName}`}
-                              width={72}
-                              height={72}
-                              className="size-[4.5rem] rounded-xl object-cover"
+                              width={80}
+                              height={107}
+                              // Phone selfies are portrait; a small square cropped away most of the face.
+                              className="aspect-[3/4] w-20 max-w-none rounded-xl object-cover"
                             />
                           ) : shift.photosDeleted ? (
                             "Ảnh đã xoá"
