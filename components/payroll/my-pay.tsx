@@ -57,7 +57,7 @@ export function MyPay() {
             {data.isEstimate && (
               <p className="ui-hint">
                 Lương tạm tính thay đổi khi quản lý duyệt ca, sửa giờ hoặc thêm khoản cộng/trừ. Lương chính thức có sau khi
-                quán chốt lương tháng.
+                quản lý chốt lương tháng.
               </p>
             )}
             {data.payslip ? (

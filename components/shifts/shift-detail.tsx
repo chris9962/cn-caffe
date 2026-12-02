@@ -9,6 +9,7 @@ import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useFetch } from "@/hooks/use-fetch";
 import { useToast } from "@/hooks/use-toast";
+import { formatDistance } from "@/lib/branches/distance";
 import { formatDate, formatDateTime, formatTime } from "@/lib/date";
 import { hasShiftPermission, isAdmin } from "@/lib/shifts/access";
 import { auditActionLabel, formatCheckOut, formatFailReasons, formatShiftDuration } from "@/lib/shifts/labels";
@@ -33,7 +34,7 @@ type CheckPoint = {
 
 function distanceText({ distanceM, accuracyM }: CheckPoint) {
   if (distanceM === null) return null;
-  const distance = `Cách chi nhánh ${Math.round(distanceM)} m`;
+  const distance = `Cách chi nhánh ${formatDistance(distanceM)}`;
   return accuracyM === null ? distance : `${distance}, sai số ${Math.round(accuracyM)} m`;
 }
 

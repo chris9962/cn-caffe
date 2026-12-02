@@ -149,7 +149,7 @@ export function EmployeePayHistory({ params, searchParams }: EmployeePayHistoryP
                         </span>
                       ) : (
                         <span className="rounded-full bg-[var(--success-soft)] px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-[var(--success)]">
-                          Đã chốt · v{version}
+                          Đã chốt · bản {version}
                         </span>
                       )}
                     </td>
@@ -186,7 +186,7 @@ export function EmployeePayHistory({ params, searchParams }: EmployeePayHistoryP
             <>
               <p className="font-[family-name:var(--font-display)] text-xl font-medium">{formatMonthLabel(selected.month)}</p>
               <p className="ui-hint">
-                {data?.employee.fullName} · {selected.version === null ? "tạm tính" : `đã chốt, phiên bản ${selected.version}`}
+                {data?.employee.fullName} · {selected.version === null ? "tạm tính" : `đã chốt, bản ${selected.version}`}
               </p>
             </>
           )

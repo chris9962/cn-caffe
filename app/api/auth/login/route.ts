@@ -5,6 +5,8 @@ import { normalizePhone, phoneToEmail } from "@/lib/auth/phone";
 import { homePath } from "@/lib/employees/home";
 import { createClient } from "@/lib/supabase/server";
 
+const INVALID_LOGIN = "Số điện thoại hoặc mật khẩu không đúng, hoặc tài khoản đã bị khoá.";
+
 export async function POST(request: Request) {
   const { phone, password } = await request.json().catch(() => ({}));
   const normalizedPhone = typeof phone === "string" ? normalizePhone(phone) : null;
@@ -16,9 +18,10 @@ export async function POST(request: Request) {
     password,
   });
   if (error) {
-    // Wrong password and banned (locked) users both land here; the log tells them apart from an Auth outage.
+    // Auth reports a ban even when the password is wrong, so a separate "locked" message would tell a stranger
+    // which phone numbers belong to locked accounts. One message covers both cases.
     console.error(error);
-    return errorResponse(401, "Số điện thoại hoặc mật khẩu không đúng.");
+    return errorResponse(401, INVALID_LOGIN);
   }
 
   const { data: row, error: rowError } = await supabase

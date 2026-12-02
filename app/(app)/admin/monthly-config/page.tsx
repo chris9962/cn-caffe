@@ -9,10 +9,7 @@ export const metadata: Metadata = { title: "Cấu hình tháng" };
 export default function MonthlyConfigPage() {
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="ui-title">Cấu hình tháng</h1>
-        <p className="ui-lead mt-2">Khung giờ tăng ca, lương tăng ca và thời lượng tối đa của một ca, riêng cho từng tháng.</p>
-      </header>
+      <h1 className="ui-title">Cấu hình tháng</h1>
       <MonthlyConfigForm />
     </div>
   );

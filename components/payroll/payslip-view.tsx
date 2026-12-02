@@ -113,7 +113,7 @@ export function PayslipView({ payslip }: { payslip: Payslip }) {
           <ul className="flex flex-wrap gap-2 text-sm">
             {payslip.branches.map((branch) => (
               <li key={branch.branchId} className="rounded-full bg-[var(--background)] px-3 py-1">
-                {branch.branchName || "Chi nhánh đã đóng"}: <strong>{formatHours(branch.minutes)}</strong>
+                {branch.branchName || "Chi nhánh ngừng hoạt động"}: <strong>{formatHours(branch.minutes)}</strong>
               </li>
             ))}
           </ul>

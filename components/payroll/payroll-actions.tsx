@@ -102,7 +102,7 @@ function ReopenButton({ payroll, onChanged }: PayrollActionsProps) {
               className="ui-field min-h-24 py-3"
             />
             <p className="ui-hint">
-              Phiếu lương hiện tại được giữ lại thành phiên bản cũ. Ảnh chấm công của tháng đã bị xoá khi chốt và không
+              Phiếu lương hiện tại được giữ lại thành bản cũ. Ảnh chấm công của tháng đã bị xoá khi chốt và không
               khôi phục được.
             </p>
           </div>

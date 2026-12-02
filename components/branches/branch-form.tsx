@@ -230,8 +230,7 @@ export function BranchForm({ branch, onSaved }: BranchFormProps) {
           {/* The coordinates line sits at the top of the box, often off screen on a phone, so the result also shows here. */}
           {isLinkChecked && coordinates && (
             <p className="rounded-lg bg-[var(--success-soft)] px-3 py-2 text-sm text-[var(--success)]">
-              Đã lấy toạ độ {coordinates.latitude.toFixed(5)}, {coordinates.longitude.toFixed(5)}. Bạn bấm &quot;Lưu&quot; để lưu
-              chi nhánh.
+              Đã lấy toạ độ {coordinates.latitude.toFixed(5)}, {coordinates.longitude.toFixed(5)}.
             </p>
           )}
         </div>

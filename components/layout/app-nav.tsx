@@ -18,7 +18,7 @@ function getNavItems(user: CurrentUser): NavItem[] {
   const items: NavItem[] = [];
   // Same order as homePath: shift management first, then the user's own attendance.
   if (canManageShifts) {
-    items.push({ href: "/manage/shifts", label: "Quản lý ca", shortLabel: "Quản lý", icon: "review" });
+    items.push({ href: "/manage/shifts", label: "Quản lý ca", shortLabel: "Duyệt ca", icon: "review" });
   }
   if (user.requiresAttendance) {
     items.push(

@@ -177,7 +177,7 @@ describe("POST /api/shifts/[id]/review", () => {
 
     const again = await review(pendingShiftId, { decision: "approve" });
     expect(again.status).toBe(409);
-    expect(await again.json()).toEqual({ error: "Trạng thái của ca không cho phép thao tác này." });
+    expect(await again.json()).toEqual({ error: "Ca này đã được xử lý hoặc chưa có giờ ra." });
 
     const body = await (await detail(pendingShiftId)).json();
     expect(body.auditLogs).toHaveLength(1);

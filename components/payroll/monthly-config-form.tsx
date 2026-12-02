@@ -92,8 +92,8 @@ function MonthlyConfigFields({ config, onSaved }: { config: MonthlyConfig; onSav
             className="ui-field"
           />
           <p id="overtime-rate-hint" className="ui-hint">
-            Một mức chung cho mọi nhân viên bán thời gian. Giờ làm trong khung tăng ca chỉ tính theo mức này,
-            không tính thêm theo mức lương của nhân viên.
+            Giờ làm trong khung tăng ca được trả theo mức này, thay cho mức lương của nhân viên. Để 0 thì giờ đó không
+            được trả tiền.
           </p>
         </div>
         <h3 className="ui-label border-t border-[var(--line)] pt-5">Toàn thời gian</h3>

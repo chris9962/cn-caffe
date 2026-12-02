@@ -125,17 +125,21 @@ function AttendanceOverview({ now, openShift, onStart }: AttendanceOverviewProps
             {openShift.branchName ? ` · ${openShift.branchName}` : ""}
           </p>
         </div>
-        <p className="text-sm leading-6">
-          Nếu ca đó đã xong, bạn bấm <strong>Vào ca mới</strong>. Quản lý sẽ nhập giờ ra cho ca {day}. Ứng dụng chỉ tính
-          lương ca đó sau khi có giờ ra.
-        </p>
+        <div className="flex flex-col gap-1 text-sm leading-6">
+          <p>
+            Quên kết thúc ca: bấm <strong>Vào ca mới</strong>. Quản lý sẽ nhập giờ ra cho ca {day}.
+          </p>
+          <p>
+            Vẫn đang làm ca đó: bấm <strong>Kết thúc ca</strong>.
+          </p>
+        </div>
         <div className="flex flex-col gap-3">
           <button type="button" onClick={() => onStart("start-new")} className={primaryButtonClass}>
             Vào ca mới
             <span className="ml-2"><AttendanceIcon name="arrow" /></span>
           </button>
           <button type="button" onClick={() => onStart("check-out")} className="ui-btn-quiet min-h-12 w-full">
-            Kết thúc ca {day} bây giờ
+            Kết thúc ca
           </button>
         </div>
       </section>

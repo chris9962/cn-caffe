@@ -135,8 +135,7 @@ export function EmployeeForm({ employee, onSaved }: EmployeeFormProps) {
           ))}
         </select>
         <p className="ui-hint">
-          Hình thức mặc định khi bạn thêm mức lương. Lương tính theo hình thức của từng mức lương. Ô &quot;Cần chấm công&quot;
-          quyết định việc chấm công.
+          Dùng làm mặc định khi thêm mức lương.
         </p>
       </div>
       <div className="rounded-lg border border-[var(--line)] bg-[var(--background)] p-4">

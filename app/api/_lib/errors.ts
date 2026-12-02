@@ -5,7 +5,7 @@ const DB_ERRORS = new Map<string, { status: number; message: string }>([
   ["no_open_shift", { status: 409, message: "Bạn chưa vào ca." }],
   ["invalid_photo", { status: 400, message: "Ảnh không hợp lệ." }],
   ["branch_not_found", { status: 404, message: "Không tìm thấy chi nhánh." }],
-  ["invalid_status", { status: 409, message: "Trạng thái của ca không cho phép thao tác này." }],
+  ["invalid_status", { status: 409, message: "Ca này đã được xử lý hoặc chưa có giờ ra." }],
   ["invalid_times", { status: 400, message: "Giờ ra phải sau giờ vào." }],
   ["future_times", { status: 400, message: "Giờ vào và giờ ra không được ở tương lai." }],
   ["overlap", { status: 409, message: "Ca này trùng giờ với một ca khác của nhân viên." }],
@@ -15,7 +15,7 @@ const DB_ERRORS = new Map<string, { status: number; message: string }>([
   ["month_closed", { status: 409, message: "Tháng này đã chốt lương nên không sửa được. Mở lại tháng trước khi sửa." }],
   ["month_not_ended", { status: 409, message: "Tháng chưa kết thúc nên chưa chốt được." }],
   ["blocking_shifts", { status: 409, message: "Tháng còn ca đang làm, thiếu giờ ra hoặc chờ duyệt." }],
-  ["not_closing", { status: 409, message: "Tháng này không ở trạng thái đang chốt. Bạn thử chốt lại." }],
+  ["not_closing", { status: 409, message: "Chốt lương chưa xong. Bạn bấm Chốt lương lại." }],
   ["month_not_closed", { status: 409, message: "Tháng này chưa chốt." }],
   ["reason_required", { status: 400, message: "Lý do mở lại tháng là bắt buộc." }],
 ]);

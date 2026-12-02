@@ -46,8 +46,7 @@ export function EmployeeLockControl({ employee, onChanged }: EmployeeLockControl
       ) : (
         <>
           <p className="text-sm leading-6">
-            Ngày nghỉ việc: {employee.endDate ? formatDate(employee.endDate) : "Chưa có"}. Sau khi mở khoá, nhân viên đăng
-            nhập lại được.
+            Ngày nghỉ việc: {employee.endDate ? formatDate(employee.endDate) : "Chưa có"}.
           </p>
           {error && <ErrorMessage message={error} />}
           <button type="button" disabled={isPending} onClick={() => update({ isActive: true })} className="ui-btn w-full">

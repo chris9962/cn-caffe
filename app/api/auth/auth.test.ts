@@ -53,7 +53,20 @@ describe("POST /api/auth/login", () => {
       json: { phone: user.phone, password: "Wrong1234" },
     });
     expect(res.status).toBe(401);
-    expect((await res.json()).error).toBe("Số điện thoại hoặc mật khẩu không đúng.");
+    expect((await res.json()).error).toBe("Số điện thoại hoặc mật khẩu không đúng, hoặc tài khoản đã bị khoá.");
+    expect(hasSessionCookie()).toBe(false);
+  });
+
+  it("answers a locked account exactly like a wrong password, so locked numbers stay hidden", async () => {
+    const user = await createTestEmployee({ password: "Init1234" });
+    const { error } = await createAdminClient().auth.admin.updateUserById(user.id, { ban_duration: "876000h" });
+    expect(error).toBeNull();
+
+    for (const password of ["Init1234", "Wrong1234"]) {
+      const res = await callRoute(loginPOST, { method: "POST", json: { phone: user.phone, password } });
+      expect(res.status).toBe(401);
+      expect((await res.json()).error).toBe("Số điện thoại hoặc mật khẩu không đúng, hoặc tài khoản đã bị khoá.");
+    }
     expect(hasSessionCookie()).toBe(false);
   });
 

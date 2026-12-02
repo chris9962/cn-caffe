@@ -44,9 +44,11 @@ export function EmployeeList() {
               </td>
               <td className="whitespace-nowrap">
                 {ROLE_LABELS[employee.role]}
-                <span className="mt-0.5 block text-sm text-[var(--muted)]">
-                  {EMPLOYMENT_TYPE_LABELS[employee.employmentType]}
-                </span>
+                {employee.requiresAttendance && (
+                  <span className="mt-0.5 block text-sm text-[var(--muted)]">
+                    {EMPLOYMENT_TYPE_LABELS[employee.employmentType]}
+                  </span>
+                )}
               </td>
               <td className="whitespace-nowrap">
                 {employee.isActive ? "Đang hoạt động" : "Đã khoá"}

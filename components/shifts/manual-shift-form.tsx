@@ -76,11 +76,18 @@ export function ManualShiftForm() {
       <div className="flex flex-col gap-1.5">
         <label htmlFor={employeeSelectId} className="ui-label">
           Nhân viên
+          <span aria-hidden="true" className="ml-0.5 text-[var(--danger)]">
+            *
+          </span>
         </label>
         <select
           id={employeeSelectId}
+          required
           value={employeeId}
-          onChange={(event) => setEmployeeId(event.target.value)}
+          onChange={(event) => {
+            setEmployeeId(event.target.value);
+            setInputError(null);
+          }}
           className="ui-field"
         >
           <option value="">Chọn nhân viên</option>
@@ -91,8 +98,22 @@ export function ManualShiftForm() {
           ))}
         </select>
       </div>
-      <BranchPicker branches={managedBranches(user, branches.data)} value={branchId} onChange={setBranchId} />
-      <ShiftTimeFields value={times} onChange={setTimes} />
+      <BranchPicker
+        branches={managedBranches(user, branches.data)}
+        value={branchId}
+        onChange={(next) => {
+          setBranchId(next);
+          setInputError(null);
+        }}
+        required
+      />
+      <ShiftTimeFields
+        value={times}
+        onChange={(next) => {
+          setTimes(next);
+          setInputError(null);
+        }}
+      />
       {message && <ErrorMessage message={message} />}
       <button
         type="submit"

@@ -37,7 +37,12 @@ function DateTimeFields({ legend, value, max, onChange }: DateTimeFieldsProps) {
   const { date, time } = splitDateTime(value);
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="ui-label mb-1.5">{legend}</legend>
+      <legend className="ui-label mb-1.5">
+        {legend}
+        <span aria-hidden="true" className="ml-0.5 text-[var(--danger)]">
+          *
+        </span>
+      </legend>
       <div className="flex flex-wrap items-end gap-2">
         <DateField label="Ngày" hideLabel value={date} max={max} onChange={(next) => onChange(joinDateTime(next, time))} />
         <TimeField id={timeId} label="Giờ" value={time} onChange={(next) => onChange(joinDateTime(date, next))} />

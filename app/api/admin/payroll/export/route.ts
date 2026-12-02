@@ -43,7 +43,7 @@ export async function GET(request: Request) {
     { header: "Số điện thoại", key: "phone", width: 14 },
     { header: "Hình thức làm việc", key: "type", width: 26 },
     ...branchNames.map((name, index) => ({
-      header: `Giờ tại ${name || "chi nhánh đã đóng"}`,
+      header: `Giờ tại ${name || "chi nhánh ngừng hoạt động"}`,
       key: `branch${index}`,
       width: 18,
       style: { numFmt: HOURS },
