@@ -58,48 +58,50 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <label htmlFor="phone" className="ui-label">
-          Số điện thoại
-        </label>
-        <input
-          id="phone"
-          type="tel"
-          inputMode="tel"
-          autoComplete="username"
-          placeholder="0912 345 678"
-          required
-          value={phone}
-          onChange={(event) => setPhone(event.target.value)}
-          className={inputClass}
-        />
-      </div>
-      <div className="flex flex-col gap-2">
-        <label htmlFor="password" className="ui-label">
-          Mật khẩu
-        </label>
-        <div className="relative">
+      <fieldset disabled={isPending} className="flex flex-col gap-5 disabled:opacity-60">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="phone" className="ui-label">
+            Số điện thoại
+          </label>
           <input
-            id="password"
-            type={isPasswordVisible ? "text" : "password"}
-            autoComplete="current-password"
-            placeholder="Nhập mật khẩu"
+            id="phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="username"
+            placeholder="0912 345 678"
             required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            className={`${inputClass} pr-14`}
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            className={inputClass}
           />
-          <button
-            type="button"
-            onClick={() => setIsPasswordVisible((visible) => !visible)}
-            aria-label={isPasswordVisible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-            aria-pressed={isPasswordVisible}
-            className="absolute inset-y-0 right-1 inline-flex w-12 items-center justify-center rounded-xl text-[var(--muted)] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[var(--accent)]"
-          >
-            <PasswordVisibilityIcon visible={isPasswordVisible} />
-          </button>
         </div>
-      </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="password" className="ui-label">
+            Mật khẩu
+          </label>
+          <div className="relative">
+            <input
+              id="password"
+              type={isPasswordVisible ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder="Nhập mật khẩu"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className={`${inputClass} pr-14`}
+            />
+            <button
+              type="button"
+              onClick={() => setIsPasswordVisible((visible) => !visible)}
+              aria-label={isPasswordVisible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+              aria-pressed={isPasswordVisible}
+              className="absolute inset-y-0 right-1 inline-flex w-12 items-center justify-center rounded-xl text-[var(--muted)] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[var(--accent)]"
+            >
+              <PasswordVisibilityIcon visible={isPasswordVisible} />
+            </button>
+          </div>
+        </div>
+      </fieldset>
       {error && (
         <div className="rounded-2xl bg-[var(--danger-soft)] px-4 py-3">
           <ErrorMessage message={error} />
