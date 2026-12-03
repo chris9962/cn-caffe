@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { AppMark } from "@/components/ui/app-mark";
 import { homePath } from "@/lib/employees/home";
 import { ROLE_LABELS } from "@/lib/employees/labels";
@@ -116,6 +116,52 @@ function AppNavIcon({ name }: { name: NavIcon }) {
   );
 }
 
+type MobileAccountMenuProps = {
+  user: CurrentUser;
+  initials: string;
+  isPending: boolean;
+  onLogout: () => void;
+};
+
+function MobileAccountMenu({ user, initials, isPending, onLogout }: MobileAccountMenuProps) {
+  // useId may contain characters that are not valid in a CSS anchor name.
+  const baseId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const panelId = `${baseId}-account`;
+  const anchorName = `--account-${baseId}`;
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        popoverTarget={panelId}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        aria-label="Tài khoản"
+        style={{ anchorName }}
+        className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent-strong)] ${focusClass}`}
+      >
+        {initials}
+      </button>
+      <div
+        id={panelId}
+        popover="auto"
+        role="dialog"
+        aria-label="Tài khoản"
+        onToggle={(event) => setIsOpen(event.newState === "open")}
+        style={{ positionAnchor: anchorName }}
+        className="ui-picker-panel w-64"
+      >
+        <p className="truncate text-sm font-semibold">{user.fullName}</p>
+        <p className="mb-3 text-xs text-[var(--muted)]">{user.phone}</p>
+        <button type="button" onClick={onLogout} disabled={isPending} className="ui-btn-quiet w-full">
+          {isPending ? "Đang đăng xuất…" : "Đăng xuất"}
+        </button>
+      </div>
+    </>
+  );
+}
+
 export function AppNav({ user }: { user: CurrentUser }) {
   const pathname = usePathname();
   const { mutate, isPending } = useMutation();
@@ -153,15 +199,7 @@ export function AppNav({ user }: { user: CurrentUser }) {
             <p className="truncate text-sm font-semibold">{user.fullName}</p>
             <p className="text-xs text-[var(--muted)]">{ROLE_LABELS[user.role]}</p>
           </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={isPending}
-            aria-label="Đăng xuất"
-            className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent-strong)] ${focusClass} disabled:opacity-50`}
-          >
-            {initials}
-          </button>
+          <MobileAccountMenu user={user} initials={initials} isPending={isPending} onLogout={handleLogout} />
         </div>
       </header>
 
