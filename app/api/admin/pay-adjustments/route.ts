@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/app/api/_lib/auth";
+import { canManageRole, findEmployeeRole, requirePayrollManager } from "@/app/api/_lib/auth";
 import { isUuid, readJsonObject } from "@/app/api/_lib/employee-input";
 import { dbErrorResponse, errorResponse } from "@/app/api/_lib/errors";
 import { PAY_ADJUSTMENT_COLUMNS, type PayAdjustmentRow, toPayAdjustment } from "@/app/api/_lib/mappers";
@@ -6,7 +6,7 @@ import { parseMonth, parseNote, parseSignedAmount } from "@/app/api/_lib/payroll
 import { currentMonth } from "@/lib/date";
 
 export async function GET(request: Request) {
-  const auth = await requireAdmin();
+  const auth = await requirePayrollManager();
   if ("response" in auth) return auth.response;
 
   const monthDate = parseMonth(new URL(request.url).searchParams.get("month") ?? currentMonth());
@@ -24,7 +24,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireAdmin();
+  const auth = await requirePayrollManager();
   if ("response" in auth) return auth.response;
 
   const body = await readJsonObject(request);
@@ -38,6 +38,10 @@ export async function POST(request: Request) {
   if (amount instanceof Response) return amount;
   const note = parseNote(body.note);
   if (note instanceof Response) return note;
+  const role = await findEmployeeRole(auth.supabase, body.employeeId);
+  if (role instanceof Response) return role;
+  if (!role) return errorResponse(404, "Không tìm thấy nhân viên.");
+  if (!canManageRole(auth, role)) return errorResponse(403, "Bạn không có quyền thực hiện thao tác này.");
 
   const { data, error } = await auth.supabase
     .from("pay_adjustments")

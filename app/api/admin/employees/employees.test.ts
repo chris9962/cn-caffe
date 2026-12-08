@@ -4,6 +4,8 @@ import { POST as loginPOST } from "@/app/api/auth/login/route";
 import { GET as meGET } from "@/app/api/me/route";
 import { cleanupFixtures, createTestEmployee, randomPhone, signInAs, signOut, trackEmployee } from "@/tests/helpers/fixtures";
 import { callRoute } from "@/tests/helpers/route";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { GET as ratesGET, POST as ratesPOST } from "./[id]/pay-rates/route";
 import { PATCH } from "./[id]/route";
 import { POST as resetPasswordPOST } from "./[id]/reset-password/route";
 import { GET, POST } from "./route";
@@ -265,5 +267,66 @@ describe("employee admin API", () => {
     expect(short.status).toBe(400);
     const missing = await callRoute(resetPasswordPOST, { method: "POST", params: { id: crypto.randomUUID() }, json: { password: "Reset1234" } });
     expect(missing.status).toBe(404);
+  });
+});
+
+describe("a manager with the employees.manage permission", () => {
+  async function signInAsEmployeeManager(granted: boolean) {
+    const manager = await createTestEmployee({ role: "manager" });
+    if (granted) {
+      await createAdminClient()
+        .from("manager_permissions")
+        .insert({ manager_id: manager.id, permission: "employees.manage" })
+        .throwOnError();
+    }
+    await signInAs(manager);
+    return manager;
+  }
+
+  const patch = (id: string, json: unknown) => callRoute(PATCH, { method: "PATCH", params: { id }, json });
+  const addRate = (id: string, effectiveFrom: string) =>
+    callRoute(ratesPOST, { method: "POST", params: { id }, json: { employmentType: "part_time", amount: 25_000, effectiveFrom } });
+
+  it("is refused without the permission", async () => {
+    await signInAsEmployeeManager(false);
+    expect((await callRoute(GET, {})).status).toBe(403);
+  });
+
+  it("lists, creates and edits staff accounts only", async () => {
+    const director = await createTestEmployee({ role: "director" });
+    const otherManager = await createTestEmployee({ role: "manager" });
+    const manager = await signInAsEmployeeManager(true);
+
+    const created = await createViaApi(randomPhone());
+    expect(created.status).toBe(201);
+    const { id: staffId } = await created.json();
+    const asManager = await callRoute(POST, {
+      method: "POST",
+      json: { fullName: "Quản Lý Mới", phone: local(randomPhone()), role: "manager", password: "Init1234" },
+    });
+    expect(asManager.status).toBe(403);
+
+    const list: { id: string; role: string }[] = await (await callRoute(GET, {})).json();
+    expect(list.some((employee) => employee.id === staffId)).toBe(true);
+    expect(list.every((employee) => employee.role === "staff")).toBe(true);
+
+    expect((await patch(staffId, { fullName: "Nhân Viên Đã Sửa" })).status).toBe(200);
+    expect((await patch(staffId, { isActive: false })).status).toBe(200);
+    expect((await patch(staffId, { isActive: true })).status).toBe(200);
+    expect((await patch(staffId, { role: "manager" })).status).toBe(403);
+    for (const hidden of [director.id, otherManager.id, manager.id]) {
+      expect((await patch(hidden, { fullName: "X" })).status).toBe(404);
+      expect(
+        (await callRoute(resetPasswordPOST, { method: "POST", params: { id: hidden }, json: { password: "Reset1234" } })).status,
+      ).toBe(404);
+      expect((await addRate(hidden, "2031-01-01")).status).toBe(404);
+    }
+
+    expect(
+      (await callRoute(resetPasswordPOST, { method: "POST", params: { id: staffId }, json: { password: "Reset1234" } })).status,
+    ).toBe(200);
+    expect((await addRate(staffId, "2031-01-01")).status).toBe(201);
+    const rates: { effectiveFrom: string }[] = await (await callRoute(ratesGET, { params: { id: staffId } })).json();
+    expect(rates.map((rate) => rate.effectiveFrom)).toEqual(["2031-01-01"]);
   });
 });

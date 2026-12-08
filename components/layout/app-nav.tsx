@@ -36,7 +36,10 @@ function getNavItems(user: CurrentUser): NavItem[] {
       { href: "/admin/monthly-config", label: "Cấu hình tháng", shortLabel: "Cấu hình", icon: "sliders" },
     );
   } else {
-    if (user.permissions.includes("payroll.view")) {
+    if (user.permissions.includes("employees.manage")) {
+      items.push({ href: "/admin/employees", label: "Nhân viên", shortLabel: "Nhân viên", icon: "people" });
+    }
+    if (user.permissions.includes("payroll.manage")) {
       items.push({ href: "/admin/payroll", label: "Bảng lương", shortLabel: "Bảng lương", icon: "wallet" });
     }
     items.push({ href: "/my-pay", label: "Lương của tôi", shortLabel: "Lương", icon: "wallet" });
@@ -264,7 +267,7 @@ export function AppNav({ user }: { user: CurrentUser }) {
               >
                 <span className="absolute top-0 h-0.5 w-6 scale-x-0 rounded-full bg-[var(--bloom)] transition-transform group-aria-[current=page]:scale-x-100" />
                 <AppNavIcon name={item.icon} />
-                <span className="w-full truncate text-center">{item.shortLabel}</span>
+                <span className="line-clamp-2 w-full text-center leading-tight">{item.shortLabel}</span>
               </Link>
             </li>
           ))}

@@ -70,7 +70,8 @@ export function PayrollBoard() {
             month={payroll.month}
             payslips={payroll.payslips}
             isEstimate={payroll.shownVersion === null}
-            onAdjustmentsChanged={payroll.canManage && payroll.status === "open" && payroll.shownVersion === null ? reload : null}
+            adjustableEmployeeIds={payroll.adjustableEmployeeIds}
+            onAdjustmentsChanged={payroll.status === "open" && payroll.shownVersion === null ? reload : null}
           />
         </>
       )}

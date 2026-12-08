@@ -317,11 +317,13 @@ describe("pay history of one employee", () => {
   });
 });
 
-describe("a manager with the payroll.view permission", () => {
+describe("a manager with the payroll.manage permission", () => {
   let manager: Person;
+  let otherManager: Person;
 
   beforeAll(async () => {
-    manager = await createTestEmployee({ role: "manager", fullName: "Quản Lý Xem Lương" });
+    manager = await createTestEmployee({ role: "manager", fullName: "Quản Lý Bảng Lương" });
+    otherManager = await createTestEmployee({ role: "manager", fullName: "Quản Lý Khác" });
   });
 
   it("is refused without the permission", async () => {
@@ -329,12 +331,12 @@ describe("a manager with the payroll.view permission", () => {
     expect((await payroll()).status).toBe(403);
   });
 
-  it("reads the board, history and export but cannot change pay", async () => {
-    await db.from("manager_permissions").insert({ manager_id: manager.id, permission: "payroll.view" }).throwOnError();
+  it("reads the board, history and export, adjusts staff pay, closes and reopens", async () => {
+    await db.from("manager_permissions").insert({ manager_id: manager.id, permission: "payroll.manage" }).throwOnError();
     await signInAs(manager);
 
     const data = (await (await payroll()).json()) as PayrollMonth;
-    expect(data.canManage).toBe(false);
+    expect(data.adjustableEmployeeIds).toContain(staff.id);
     // The shifts sit at a branch this manager does not run, and still count.
     expect(data.payslips.find((payslip) => payslip.employeeId === staff.id)?.totals.total).toBe(500_000);
 
@@ -342,12 +344,18 @@ describe("a manager with the payroll.view permission", () => {
       url: `http://localhost/api/admin/payroll/employees/${staff.id}?year=2025`,
       params: { id: staff.id },
     });
-    expect(((await history.json()) as EmployeePayHistory).canManage).toBe(false);
+    // Without employees.manage the manager cannot open the staff profile.
+    expect(((await history.json()) as EmployeePayHistory).canOpenProfile).toBe(false);
     expect((await callRoute(exportGET, { url: `http://localhost/api/admin/payroll/export?month=${month}` })).status).toBe(200);
 
-    expect((await reopen({ month, reason: "Thử" })).status).toBe(403);
-    expect((await addAdjustment({ employeeId: staff.id, month, amount: 1, note: "Thử" })).status).toBe(403);
+    expect((await reopen({ month, reason: "Thử quyền quản lý" })).status).toBe(200);
+    expect((await addAdjustment({ employeeId: otherManager.id, month, amount: 1, note: "Thử" })).status).toBe(403);
+    expect((await addAdjustment({ employeeId: staff.id, month, amount: 1, note: "Thử" })).status).toBe(201);
     expect((await addRate(staff.id, { employmentType: "part_time", amount: 1, effectiveFrom: "2031-01-01" })).status).toBe(403);
+    expect((await close()).status).toBe(200);
+
+    const closed = (await (await payroll()).json()) as PayrollMonth;
+    expect(closed.status).toBe("closed");
+    expect(closed.payslips.find((payslip) => payslip.employeeId === staff.id)?.totals.total).toBe(500_001);
   });
 });
-

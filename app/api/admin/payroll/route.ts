@@ -1,4 +1,4 @@
-import { requirePayrollViewer } from "@/app/api/_lib/auth";
+import { requirePayrollManager } from "@/app/api/_lib/auth";
 import { dbErrorResponse, errorResponse } from "@/app/api/_lib/errors";
 import { computePayslips, loadPeriod, loadStoredPayslips } from "@/app/api/_lib/payroll";
 import { parseMonth } from "@/app/api/_lib/payroll-input";
@@ -11,9 +11,9 @@ const BLOCKING_LIMIT = 200;
 type BlockingRow = { id: string; work_date: string; status: ShiftStatus; employees: { full_name: string } | null };
 
 export async function GET(request: Request) {
-  const auth = await requirePayrollViewer();
+  const auth = await requirePayrollManager();
   if ("response" in auth) return auth.response;
-  const { supabase, canManage } = auth;
+  const { supabase } = auth;
 
   const searchParams = new URL(request.url).searchParams;
   const month = searchParams.get("month") ?? currentMonth();
@@ -76,6 +76,14 @@ export async function GET(request: Request) {
       : await loadStoredPayslips(supabase, monthDate, shownVersion);
   if (payslips instanceof Response) return payslips;
 
+  let adjustableEmployeeIds = payslips.map((payslip) => payslip.employeeId);
+  if (!auth.isAdmin) {
+    const { data, error } = await supabase.from("employees").select("id").eq("role", "staff");
+    if (error) return dbErrorResponse(error);
+    const staffIds = new Set(data.map((row) => row.id));
+    adjustableEmployeeIds = adjustableEmployeeIds.filter((id) => staffIds.has(id));
+  }
+
   const blockingShifts: BlockingShift[] = blockingResult.data.map((row) => ({
     id: row.id,
     employeeName: row.employees?.full_name ?? "",
@@ -85,7 +93,7 @@ export async function GET(request: Request) {
 
   const result: PayrollMonth = {
     month,
-    canManage,
+    adjustableEmployeeIds,
     status: period.status,
     hasEnded: month < currentMonth(),
     versions,

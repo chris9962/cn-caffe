@@ -66,7 +66,7 @@ export function EmployeePayHistory({ params, searchParams }: EmployeePayHistoryP
             · lịch sử
           </p>
           <h1 className="ui-title">{data?.employee.fullName ?? "Lương theo tháng"}</h1>
-          {data?.canManage && (
+          {data?.canOpenProfile && (
             <Link href={`/admin/employees/${id}`} className="ui-link mt-1 inline-block text-sm">
               Hồ sơ và mức lương
             </Link>

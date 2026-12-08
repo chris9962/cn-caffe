@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/app/api/_lib/auth";
+import { canManageRole, requireEmployeeManager } from "@/app/api/_lib/auth";
 import {
   duplicatePhoneResponse,
   isDuplicateAuthEmail,
@@ -16,20 +16,19 @@ import { phoneToEmail } from "@/lib/auth/phone";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function GET() {
-  const auth = await requireAdmin();
+  const auth = await requireEmployeeManager();
   if ("response" in auth) return auth.response;
 
-  const { data, error } = await auth.supabase
-    .from("employees")
-    .select(EMPLOYEE_COLUMNS)
-    .order("full_name");
+  let query = auth.supabase.from("employees").select(EMPLOYEE_COLUMNS).order("full_name");
+  if (!auth.isAdmin) query = query.eq("role", "staff");
+  const { data, error } = await query;
   if (error) return dbErrorResponse(error);
 
   return Response.json(data.map(toEmployee));
 }
 
 export async function POST(request: Request) {
-  const auth = await requireAdmin();
+  const auth = await requireEmployeeManager();
   if ("response" in auth) return auth.response;
 
   const body = await readJsonObject(request);
@@ -41,6 +40,7 @@ export async function POST(request: Request) {
   if (phone instanceof Response) return phone;
   const role = parseRole(body.role);
   if (role instanceof Response) return role;
+  if (!canManageRole(auth, role)) return errorResponse(403, "Bạn không có quyền thực hiện thao tác này.");
   const password = parsePassword(body.password);
   if (password instanceof Response) return password;
   const employmentType = parseEmploymentType(body.employmentType ?? "part_time");

@@ -1,4 +1,4 @@
-import { requirePayrollViewer } from "@/app/api/_lib/auth";
+import { hasManagerPermission, requirePayrollManager } from "@/app/api/_lib/auth";
 import { isUuid } from "@/app/api/_lib/employee-input";
 import { dbErrorResponse, errorResponse } from "@/app/api/_lib/errors";
 import { computePayslips } from "@/app/api/_lib/payroll";
@@ -9,9 +9,9 @@ const NOT_FOUND = "Không tìm thấy nhân viên.";
 
 // One year of a person's pay: stored payslips for closed months, live estimates for open ones.
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requirePayrollViewer();
+  const auth = await requirePayrollManager();
   if ("response" in auth) return auth.response;
-  const { supabase, canManage } = auth;
+  const { supabase } = auth;
 
   const { id } = await params;
   if (!isUuid(id)) return errorResponse(404, NOT_FOUND);
@@ -23,11 +23,19 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const { data: employee, error: employeeError } = await supabase
     .from("employees")
-    .select("id, full_name")
+    .select("id, full_name, role")
     .eq("id", id)
     .maybeSingle();
   if (employeeError) return dbErrorResponse(employeeError);
   if (!employee) return errorResponse(404, NOT_FOUND);
+
+  // The profile link only helps a manager who may open that profile.
+  let canOpenProfile = auth.isAdmin;
+  if (!auth.isAdmin && employee.role === "staff") {
+    const allowed = await hasManagerPermission(supabase, auth.employee, "employees.manage");
+    if (allowed instanceof Response) return allowed;
+    canOpenProfile = allowed;
+  }
 
   // Future months have nothing to pay yet.
   const months = Array.from({ length: 12 }, (_, index) => `${year}-${String(index + 1).padStart(2, "0")}`).filter(
@@ -87,7 +95,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const result: EmployeePayHistory = {
     employee: { id: employee.id, fullName: employee.full_name },
-    canManage,
+    canOpenProfile,
     year,
     months: history,
   };

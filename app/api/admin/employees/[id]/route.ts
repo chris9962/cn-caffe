@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/app/api/_lib/auth";
+import { canManageRole, requireEmployeeManager } from "@/app/api/_lib/auth";
 import {
   duplicatePhoneResponse,
   isDuplicateAuthEmail,
@@ -21,7 +21,7 @@ const SERVER_ERROR = "Có lỗi xảy ra. Bạn thử lại sau.";
 const BAN_FOREVER = "876000h";
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireAdmin();
+  const auth = await requireEmployeeManager();
   if ("response" in auth) return auth.response;
 
   const { id } = await params;
@@ -68,9 +68,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     .eq("id", id)
     .maybeSingle();
   if (findError) return dbErrorResponse(findError);
-  if (!current) return errorResponse(404, NOT_FOUND);
+  if (!current || !canManageRole(auth, current.role)) return errorResponse(404, NOT_FOUND);
 
   const nextRole = (update.role ?? current.role) as typeof current.role;
+  if (!canManageRole(auth, nextRole)) return errorResponse(403, "Bạn không có quyền thực hiện thao tác này.");
   if ("requiresAttendance" in body) {
     const requiresAttendance = parseRequiresAttendance(body.requiresAttendance);
     if (requiresAttendance instanceof Response) return requiresAttendance;

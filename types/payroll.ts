@@ -92,8 +92,8 @@ export type BlockingShift = { id: string; employeeName: string; workDate: string
 
 export type PayrollMonth = {
   month: string;
-  // False for a manager who may only look: no closing, reopening or adjustments.
-  canManage: boolean;
+  // Payslips the viewer may add adjustments to: everyone for admins and directors, staff only for managers.
+  adjustableEmployeeIds: string[];
   status: PayrollStatus;
   hasEnded: boolean;
   versions: PayrollVersion[];
@@ -114,7 +114,7 @@ export type PayHistoryMonth = {
 
 export type EmployeePayHistory = {
   employee: { id: string; fullName: string };
-  canManage: boolean;
+  canOpenProfile: boolean;
   year: number;
   months: PayHistoryMonth[];
 };

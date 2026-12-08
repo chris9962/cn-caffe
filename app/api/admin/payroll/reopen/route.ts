@@ -1,10 +1,10 @@
-import { requireAdmin } from "@/app/api/_lib/auth";
+import { requirePayrollManager } from "@/app/api/_lib/auth";
 import { readJsonObject } from "@/app/api/_lib/employee-input";
 import { dbErrorResponse, errorResponse } from "@/app/api/_lib/errors";
 import { parseMonth } from "@/app/api/_lib/payroll-input";
 
 export async function POST(request: Request) {
-  const auth = await requireAdmin();
+  const auth = await requirePayrollManager();
   if ("response" in auth) return auth.response;
 
   const body = await readJsonObject(request);

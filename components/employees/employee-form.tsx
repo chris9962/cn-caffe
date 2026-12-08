@@ -3,8 +3,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
+import { ErrorMessage } from "@/components/ui/error-message";
+import { FormSkeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { TextField } from "@/components/ui/text-field";
+import { useFetch } from "@/hooks/use-fetch";
 import { useMutation } from "@/hooks/use-mutation";
 import { useToast } from "@/hooks/use-toast";
 import { normalizePhone } from "@/lib/auth/phone";
@@ -13,7 +16,8 @@ import {
   formatPhone,
   ROLE_LABELS,
 } from "@/lib/employees/labels";
-import type { Employee, EmployeeRole, EmploymentType } from "@/types/employee";
+import { isAdmin } from "@/lib/shifts/access";
+import type { CurrentUser, Employee, EmployeeRole, EmploymentType } from "@/types/employee";
 
 const inputClass =
   "ui-field";
@@ -66,6 +70,7 @@ export function EmployeeForm({ employee, onSaved }: EmployeeFormProps) {
     },
   });
   const attendanceLocked = isAttendanceLocked(useWatch({ control, name: "role" }));
+  const me = useFetch<CurrentUser>("/api/me");
 
   async function save({ password, ...values }: EmployeeValues) {
     const fields = { ...values, requiresAttendance: !isAttendanceLocked(values.role) && values.requiresAttendance };
@@ -80,6 +85,12 @@ export function EmployeeForm({ employee, onSaved }: EmployeeFormProps) {
     }
     onSaved(result);
   }
+
+  if (me.error) return <ErrorMessage message={me.error} />;
+  // Waiting for the viewer keeps an admin from seeing the locked role field turn into a select.
+  if (!me.data) return <FormSkeleton label="Đang tải thông tin nhân viên" fields={5} />;
+  // Managers only create and edit staff accounts, so the role keeps its default of staff.
+  const canChooseRole = isAdmin(me.data);
 
   return (
     <form onSubmit={handleSubmit(save)} noValidate className="ui-card flex max-w-2xl flex-col gap-5">
@@ -107,21 +118,30 @@ export function EmployeeForm({ employee, onSaved }: EmployeeFormProps) {
         <label htmlFor="employee-role" className="ui-label">
           Vai trò
         </label>
-        <select
-          id="employee-role"
-          {...register("role", {
-            onChange: (event) => {
-              if (isAttendanceLocked(event.target.value)) setValue("requiresAttendance", false);
-            },
-          })}
-          className={inputClass}
-        >
-          {(Object.keys(ROLE_LABELS) as EmployeeRole[]).map((value) => (
-            <option key={value} value={value}>
-              {ROLE_LABELS[value]}
-            </option>
-          ))}
-        </select>
+        {canChooseRole ? (
+          <select
+            id="employee-role"
+            {...register("role", {
+              onChange: (event) => {
+                if (isAttendanceLocked(event.target.value)) setValue("requiresAttendance", false);
+              },
+            })}
+            className={inputClass}
+          >
+            {(Object.keys(ROLE_LABELS) as EmployeeRole[]).map((value) => (
+              <option key={value} value={value}>
+                {ROLE_LABELS[value]}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input
+            id="employee-role"
+            readOnly
+            value={ROLE_LABELS.staff}
+            className={`${inputClass} border-dashed bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--line)]`}
+          />
+        )}
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="employee-employment-type" className="ui-label">

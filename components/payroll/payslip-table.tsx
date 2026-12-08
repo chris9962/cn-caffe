@@ -14,11 +14,12 @@ type PayslipTableProps = {
   month: string;
   payslips: Payslip[];
   isEstimate: boolean;
-  // Set while the month is open; the drawer then lets the admin add and remove adjustments.
+  adjustableEmployeeIds: string[];
+  // Set while the month is open; the drawer then lets the viewer add and remove adjustments.
   onAdjustmentsChanged: (() => void) | null;
 };
 
-export function PayslipTable({ month, payslips, isEstimate, onAdjustmentsChanged }: PayslipTableProps) {
+export function PayslipTable({ month, payslips, isEstimate, adjustableEmployeeIds, onAdjustmentsChanged }: PayslipTableProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = payslips.find((payslip) => payslip.employeeId === selectedId) ?? null;
   const sum = (pick: (payslip: Payslip) => number) => payslips.reduce((total, payslip) => total + pick(payslip), 0);
@@ -113,7 +114,7 @@ export function PayslipTable({ month, payslips, isEstimate, onAdjustmentsChanged
         {selected && (
           <div className="flex flex-col gap-6">
             <PayslipView payslip={selected} />
-            {onAdjustmentsChanged && (
+            {onAdjustmentsChanged && adjustableEmployeeIds.includes(selected.employeeId) && (
               <PayAdjustmentEditor key={selected.employeeId} payslip={selected} onChanged={onAdjustmentsChanged} />
             )}
           </div>

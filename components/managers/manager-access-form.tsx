@@ -6,7 +6,7 @@ import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { useFetch } from "@/hooks/use-fetch";
 import { useMutation } from "@/hooks/use-mutation";
 import { useToast } from "@/hooks/use-toast";
-import { PERMISSION_LABELS } from "@/lib/employees/permission-labels";
+import { PERMISSION_HINTS, PERMISSION_LABELS } from "@/lib/employees/permission-labels";
 import type { Branch } from "@/types/branch";
 import type { ManagerPermission } from "@/types/employee";
 
@@ -66,17 +66,29 @@ function ManagerAccessFields({
       </fieldset>
       <fieldset className="flex flex-col gap-2">
         <legend className="ui-label mb-2">Quyền</legend>
-        {PERMISSIONS.map((permission) => (
-          <label key={permission} className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={permissions.includes(permission)}
-              onChange={(event) => setPermissions(toggle(permissions, permission, event.target.checked))}
-              className={checkboxClass}
-            />
-            {PERMISSION_LABELS[permission]}
-          </label>
-        ))}
+        {PERMISSIONS.map((permission) => {
+          const hint = PERMISSION_HINTS[permission];
+          const hintId = `permission-hint-${permission.replace(".", "-")}`;
+          return (
+            <div key={permission}>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={permissions.includes(permission)}
+                  onChange={(event) => setPermissions(toggle(permissions, permission, event.target.checked))}
+                  aria-describedby={hint ? hintId : undefined}
+                  className={checkboxClass}
+                />
+                {PERMISSION_LABELS[permission]}
+              </label>
+              {hint && (
+                <p id={hintId} className="ml-6 text-sm text-[var(--muted)]">
+                  {hint}
+                </p>
+              )}
+            </div>
+          );
+        })}
       </fieldset>
       {error && <ErrorMessage message={error} />}
       <button

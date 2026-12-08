@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(25);
+select plan(30);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'pa@test.local'),
@@ -14,10 +14,10 @@ insert into public.employees (id, full_name, phone, role, requires_attendance) v
   ('00000000-0000-0000-0000-0000000000a2', 'Manager', '84100000002', 'manager', true),
   ('00000000-0000-0000-0000-0000000000a3', 'Staff S', '84100000003', 'staff', true),
   ('00000000-0000-0000-0000-0000000000a4', 'Staff T', '84100000004', 'staff', true),
-  ('00000000-0000-0000-0000-0000000000a5', 'Payroll Viewer', '84100000005', 'manager', true);
+  ('00000000-0000-0000-0000-0000000000a5', 'Payroll Manager', '84100000005', 'manager', true);
 
 insert into public.manager_permissions (manager_id, permission) values
-  ('00000000-0000-0000-0000-0000000000a5', 'payroll.view');
+  ('00000000-0000-0000-0000-0000000000a5', 'payroll.manage');
 
 insert into public.pay_rates (employee_id, employment_type, amount, effective_from) values
   ('00000000-0000-0000-0000-0000000000a3', 'part_time', 25000, '2024-01-01'),
@@ -86,25 +86,42 @@ select is_empty('select 1 from public.pay_rates', 'managers cannot read other pe
 select is_empty('select 1 from public.payslips', 'managers cannot read other people''s payslips');
 reset role;
 
--- Manager with payroll.view: reads pay, cannot write it.
+-- Manager with payroll.manage: reads pay, adjusts staff pay, closes and reopens months.
 set local role authenticated;
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a5', 'role', 'authenticated')::text, true);
 
 select results_eq(
   $$select count(*)::int from public.pay_rates where employee_id in ('00000000-0000-0000-0000-0000000000a3', '00000000-0000-0000-0000-0000000000a4')$$,
   array[2],
-  'a payroll viewer reads everyone''s pay rates'
+  'a payroll manager reads everyone''s pay rates'
 );
 select results_eq(
   $$select count(*)::int from public.payslips where version_id = '00000000-0000-0000-0000-0000000000f2'$$,
   array[2],
-  'a payroll viewer reads every payslip'
+  'a payroll manager reads every payslip'
+);
+select lives_ok(
+  $$insert into public.pay_adjustments (employee_id, month, amount, note)
+    values ('00000000-0000-0000-0000-0000000000a3', '2024-06-01', 5, 'Thử')$$,
+  'a payroll manager adds an adjustment for staff'
 );
 select throws_ok(
   $$insert into public.pay_adjustments (employee_id, month, amount, note)
-    values ('00000000-0000-0000-0000-0000000000a3', '2024-06-01', 5, 'Thử')$$,
-  '42501', null, 'a payroll viewer cannot add adjustments'
+    values ('00000000-0000-0000-0000-0000000000a2', '2024-06-01', 5, 'Thử')$$,
+  '42501', null, 'a payroll manager cannot add adjustments for another manager'
 );
+select throws_ok(
+  $$insert into public.pay_adjustments (employee_id, month, amount, note)
+    values ('00000000-0000-0000-0000-0000000000a5', '2024-06-01', 5, 'Thử')$$,
+  '42501', null, 'a payroll manager cannot add adjustments for themselves'
+);
+select throws_ok(
+  $$insert into public.pay_rates (employee_id, employment_type, amount, effective_from)
+    values ('00000000-0000-0000-0000-0000000000a3', 'part_time', 99999, '2024-06-01')$$,
+  '42501', null, 'payroll.manage alone does not add pay rates'
+);
+select lives_ok($$select public.start_payroll_close('2024-04-01')$$, 'a payroll manager starts closing a month');
+select lives_ok($$select public.cancel_payroll_close('2024-04-01')$$, 'a payroll manager cancels a close');
 reset role;
 
 -- Admin
